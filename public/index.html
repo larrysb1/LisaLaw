@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LISA – Legal Information Service Assistant</title>
+  <meta name="description" content="LISA is a 24/7 AI-powered legal information assistant. Not a law firm. Not legal advice." />
+  <style>
+    :root{
+      --brand-blue:#0B63B6;
+      --brand-orange:#FF7A00;
+      --ink:#0F172A;
+      --muted:#6B7280;
+      --bg:#F8FAFC;
+      --surface:#FFFFFF;
+      --success:#10B981;
+      --danger:#EF4444;
+      --focus:#3B82F6;
+      --ring: 0 0 0 3px rgba(59,130,246,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+    a{color:inherit;text-decoration:none}
+    button{font:inherit}
+    .container{max-width:1120px;margin:0 auto;padding:clamp(12px,2.6vw,24px)}
+    .shadow{box-shadow:0 8px 28px rgba(2,8,20,.08),0 2px 8px rgba(2,8,20,.08)}
+    .btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:12px 16px;cursor:pointer;background:var(--brand-blue);color:#fff;font-weight:600}
+    .btn:focus-visible{outline:none;box-shadow:var(--ring)}
+    .btn.secondary{background:#111827;color:#fff}
+    .btn.ghost{background:transparent;color:var(--brand-blue);border:2px solid var(--brand-blue)}
+    .btn.full{width:100%;justify-content:center}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .tag{display:inline-flex;gap:8px;align-items:center;background:#E6F1FB;color:#0B63B6;border-radius:999px;padding:6px 10px;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+    header{position:sticky;top:0;background:rgba(255,255,255,.8);backdrop-filter:saturate(180%) blur(8px);border-bottom:1px solid #E5E7EB;z-index:40}
+    .nav{display:flex;justify-content:space-between;align-items:center;gap:16px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--brand-blue),#0a4e8c)}
+    .brand h1{font-size:18px;margin:0;letter-spacing:.2px}
+    .lang{display:flex;gap:8px;align-items:center}
+    .lang button{background:#F3F4F6;color:#111827;border:0;border-radius:10px;padding:8px 10px;font-weight:600}
+    .lang button[aria-pressed="true"]{background:var(--brand-blue);color:#fff}
+    .hero{display:grid;grid-template-columns:1fr;gap:24px;align-items:center}
+    .hero-card{background:var(--surface);border:1px solid #E5E7EB;border-radius:20px;padding:clamp(14px,3vw,28px)}
+    .hero h2{font-size:clamp(22px,3.2vw,36px);margin:8px 0 6px}
+    .hero p{color:var(--muted);margin:0 0 12px}
+    .quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+    @media(min-width:880px){
+      .hero{grid-template-columns:1.2fr .8fr}
+      .quick{grid-template-columns:repeat(3,1fr)}
+    }
+    .card{background:var(--surface);border:1px solid #E5E7EB;border-radius:16px;padding:16px}
+    .grid{display:grid;gap:12px}
+    .grid.cols-2{grid-template-columns:1fr}
+    @media(min-width:720px){.grid.cols-2{grid-template-columns:1fr 1fr}}
+    .grid.cols-3{grid-template-columns:1fr}
+    @media(min-width:880px){.grid.cols-3{grid-template-columns:repeat(3,1fr)}}
+    .grid.cols-6{grid-template-columns:1fr 1fr}
+    @media(min-width:980px){.grid.cols-6{grid-template-columns:repeat(6,1fr)}}
+    .icon{width:22px;height:22px}
+    .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:#F3F4F6;padding:6px 10px;font-weight:600}
+    .muted{color:var(--muted);font-size:14px}
+    .section{margin-top:20px}
+    .section h3{margin:0 0 8px;font-size:18px}
+    .input, select, textarea{width:100%;padding:12px 14px;border:1px solid #E5E7EB;border-radius:12px;background:#fff}
+    .input:focus, select:focus, textarea:focus{outline:none;box-shadow:var(--ring);border-color:#BFDBFE}
+    .row{display:grid;gap:10px;grid-template-columns:1fr}
+    @media(min-width:660px){.row.two{grid-template-columns:1fr 1fr}}
+    footer{margin-top:28px;color:#6B7280;font-size:12px}
+    .sticky-cta{position:sticky;bottom:0;border-top:1px solid #E5E7EB;background:rgba(255,255,255,.9);backdrop-filter: blur(8px);padding:12px;display:flex;gap:10px;z-index:40}
+    /* modal */
+    dialog{border:0;border-radius:16px;width:min(560px,96vw);padding:0}
+    .modal{padding:18px}
+    .modal header{position:static;backdrop-filter:none;border:0}
+    .close{margin-left:auto;background:#F3F4F6;border-radius:10px;padding:6px 10px}
+    /* chat thread */
+    .chat-thread{display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow-y:auto;padding:4px 2px;margin:10px 0}
+    .bubble{max-width:85%;padding:10px 14px;border-radius:14px;line-height:1.5;font-size:14px;white-space:pre-wrap}
+    .bubble.user{align-self:flex-end;background:var(--brand-blue);color:#fff;border-bottom-right-radius:4px}
+    .bubble.assistant{align-self:flex-start;background:#F3F4F6;color:var(--ink);border-bottom-left-radius:4px}
+    .bubble.error{align-self:flex-start;background:#FEF2F2;color:#B91C1C;border:1px solid #FCA5A5}
+    .bubble.typing{align-self:flex-start;background:#F3F4F6;color:var(--muted);font-style:italic}
+    .chat-input-row{display:flex;gap:8px;margin-top:8px}
+    .chat-input-row textarea{flex:1;resize:none}
+    .hidden{display:none !important}
+  </style>
+</head>
+<body>
+  <header aria-label="Top Navigation">
+    <div class="container nav">
+      <div class="brand" role="banner" aria-label="LISA brand">
+        <div class="logo" aria-hidden="true"></div>
+        <h1 aria-label="LISA, Legal Information Service Assistant">LISA • Legal Information Service Assistant</h1>
+        <span class="tag" title="Always on">24/7</span>
+      </div>
+      <div class="lang" role="group" aria-label="Language selection">
+        <button type="button" id="lang-en" aria-pressed="true" aria-label="English">EN</button>
+        <button type="button" id="lang-es" aria-pressed="false" aria-label="Spanish">ES</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="content">
+    <!-- Hero -->
+    <section class="hero section" aria-label="Hero">
+      <div class="hero-card shadow">
+        <span class="pill"><svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Start Free</span>
+        <h2 data-i18n="hero-title">Get legal information in minutes — free to start</h2>
+        <p data-i18n="hero-sub">LISA is an AI assistant that explains your options and helps you complete official forms. <strong>Not a law firm. Not legal advice.</strong></p>
+
+        <div class="quick">
+          <button class="btn full" id="start-chat">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="cta-chat">Ask LISA (Chat)</span>
+          </button>
+          <a class="btn secondary full" href="tel:+18000000000" id="call-now">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07A19.5 19.5 0 0 1 3.16 9.81a19.8 19.8 0 0 1-3.07-8.63A2 2 0 0 1 2.09-.01h3a2 2 0 0 1 2 1.72c.13 1.03.36 2.03.68 3a2 2 0 0 1-.45 2.11L6.1 8.09a16 16 0 0 0 9.81 9.81l1.27-1.22a2 2 0 0 1 2.11-.45c.97.32 1.97.55 3 .68A2 2 0 0 1 22 16.92Z" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="cta-call">Call 24/7</span>
+          </a>
+          <button class="btn ghost full" id="find-attorney">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 21l-4.35-4.35M10 18a8 8 0 1 1 0-16a8 8 0 0 1 0 16Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="cta-attorney">Find Free Consultation</span>
+          </button>
+        </div>
+
+        <p class="muted" style="margin-top:10px" data-i18n="disclaimer">
+          We are not a law firm. LISA provides legal information and form guidance, not legal advice. If you need advice, we can help you contact a licensed attorney who offers a free consultation.
+        </p>
+      </div>
+
+      <div class="grid cols-2">
+        <div class="card">
+          <h3 data-i18n="intake-title">2‑minute intake</h3>
+          <form id="intake" aria-label="Quick intake form">
+            <div class="row two">
+              <label>
+                <span data-i18n="label-name">Full name</span>
+                <input class="input" name="name" autocomplete="name" required aria-required="true" />
+              </label>
+              <label>
+                <span data-i18n="label-phone">Mobile number</span>
+                <input class="input" name="phone" inputmode="tel" placeholder="(###) ###-####" required aria-required="true" />
+              </label>
+            </div>
+            <div class="row two" style="margin-top:10px">
+              <label>
+                <span data-i18n="label-zip">ZIP code</span>
+                <input class="input" name="zip" inputmode="numeric" pattern="[0-9]{5}" placeholder="90210" required aria-required="true" />
+              </label>
+              <label>
+                <span data-i18n="label-issue">Legal issue</span>
+                <select name="issue" aria-label="Select legal issue">
+                  <option value="immigration" selected>Immigration</option>
+                  <option value="housing">Housing</option>
+                  <option value="family">Family</option>
+                  <option value="employment">Employment</option>
+                  <option value="debts">Debt & Collections</option>
+                  <option value="records">Criminal Records (Expungement)</option>
+                </select>
+              </label>
+            </div>
+            <label style="display:block;margin-top:10px">
+              <span data-i18n="label-brief">Briefly describe your situation</span>
+              <textarea rows="3" name="summary" class="input" placeholder="Type here..."></textarea>
+            </label>
+            <label style="display:flex;gap:10px;align-items:flex-start;margin-top:10px">
+              <input type="checkbox" required aria-required="true" />
+              <span class="muted" data-i18n="consent">I agree to be contacted about my request by phone or text. Message/data rates may apply.</span>
+            </label>
+            <div style="display:flex;gap:10px;margin-top:12px">
+              <button class="btn" type="submit" id="submit-intake"><span data-i18n="btn-start">Start Now</span></button>
+              <button class="btn ghost" type="button" id="save-later"><span data-i18n="btn-save">Save & text me a link</span></button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3 data-i18n="how-title">How LISA helps</h3>
+          <ul class="muted" style="margin:0 0 10px 18px;line-height:1.7">
+            <li data-i18n="how-1">Explains your options in plain language.</li>
+            <li data-i18n="how-2">Walks you through official forms step‑by‑step.</li>
+            <li data-i18n="how-3">Connects you with legal aid or a licensed attorney for advice.</li>
+            <li data-i18n="how-4">Bilingual support: English & Spanish.</li>
+          </ul>
+          <div class="grid cols-6">
+            <div class="pill" title="Secure & Private">🔒 Secure</div>
+            <div class="pill" title="Free to start">💸 Free start</div>
+            <div class="pill" title="Fast responses">⚡ Fast</div>
+            <div class="pill" title="Bilingual">🌐 EN/ES</div>
+            <div class="pill" title="Accessible">♿ A11y</div>
+            <div class="pill" title="24/7">🕒 24/7</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="section" aria-label="Popular legal topics">
+      <h3 data-i18n="cat-title">Popular legal topics</h3>
+      <div class="grid cols-3">
+        <!-- card template repeated -->
+        <div class="card">
+          <strong>Immigration</strong>
+          <p class="muted">Visas, green cards, TPS, work permits.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" data-topic="immigration">Get info</button>
+            <button class="btn ghost" data-intake="immigration">Start intake</button>
+          </div>
+        </div>
+        <div class="card">
+          <strong>Housing</strong>
+          <p class="muted">Evictions, repairs, security deposits.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" data-topic="housing">Get info</button>
+            <button class="btn ghost" data-intake="housing">Start intake</button>
+          </div>
+        </div>
+        <div class="card">
+          <strong>Family</strong>
+          <p class="muted">Custody, child support, divorce.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" data-topic="family">Get info</button>
+            <button class="btn ghost" data-intake="family">Start intake</button>
+          </div>
+        </div>
+        <div class="card">
+          <strong>Employment</strong>
+          <p class="muted">Wages, discrimination, leave.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" data-topic="employment">Get info</button>
+            <button class="btn ghost" data-intake="employment">Start intake</button>
+          </div>
+        </div>
+        <div class="card">
+          <strong>Debt & Collections</strong>
+          <p class="muted">Harassment, court summons, garnishment.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" data-topic="debts">Get info</button>
+            <button class="btn ghost" data-intake="debts">Start intake</button>
+          </div>
+        </div>
+        <div class="card">
+          <strong>Criminal Records</strong>
+          <p class="muted">Expungement, sealing records.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" data-topic="records">Get info</button>
+            <button class="btn ghost" data-intake="records">Start intake</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust & Compliance -->
+    <section class="section" aria-label="Trust and compliance">
+      <div class="card">
+        <h3 data-i18n="trust-title">Trust & Compliance</h3>
+        <ul class="muted" style="margin:0 0 0 18px;line-height:1.7">
+          <li data-i18n="trust-1">We are <strong>not a law firm</strong> and do not provide legal advice.</li>
+          <li data-i18n="trust-2">For legal advice, we can help you contact a licensed attorney for a free consultation.</li>
+          <li data-i18n="trust-3">Your information is encrypted and kept private.</li>
+          <li data-i18n="trust-4">By using LISA, you agree to our Terms & Privacy Policy.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="container">
+      <p>© <span id="year"></span> LISA • Legal Information Service Assistant. All rights reserved.</p>
+      <p class="muted">Not a law firm. Not legal advice. For emergencies, call 911.</p>
+    </footer>
+  </main>
+
+  <div class="sticky-cta container" role="region" aria-label="Sticky actions">
+    <button class="btn full" id="sticky-chat">Start Free Chat</button>
+    <a class="btn ghost full" href="tel:+18000000000">Call Now</a>
+  </div>
+
+  <!-- Chat modal -->
+  <dialog id="chat-modal" aria-labelledby="chat-title">
+    <div class="modal">
+      <header class="nav">
+        <strong id="chat-title">Ask LISA</strong>
+        <button class="close" id="close-modal" aria-label="Close">✕</button>
+      </header>
+      <div class="container" style="padding:0 18px 18px">
+        <p class="muted">Quick note: LISA provides legal information and form guidance, not legal advice.</p>
+
+        <!-- Step 1: start form -->
+        <div id="chat-start">
+          <label>
+            <span>Your first question</span>
+            <textarea class="input" rows="3" id="first-question" placeholder="Example: I received an eviction notice yesterday. What are my options?"></textarea>
+          </label>
+          <div class="row two" style="margin-top:10px">
+            <label>
+              <span>ZIP code</span>
+              <input class="input" id="zip2" inputmode="numeric" pattern="[0-9]{5}" placeholder="90210" />
+            </label>
+            <label>
+              <span>Language</span>
+              <select id="lang2">
+                <option value="en" selected>English</option>
+                <option value="es">Español</option>
+              </select>
+            </label>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:12px">
+            <button class="btn" id="launch-chat">Continue</button>
+            <button class="btn ghost" id="text-link">Text me a link</button>
+          </div>
+        </div>
+
+        <!-- Step 2: chat thread -->
+        <div id="chat-thread-wrap" class="hidden">
+          <div id="chat-thread" class="chat-thread" role="log" aria-live="polite" aria-label="Conversation with LISA"></div>
+          <div class="chat-input-row">
+            <textarea class="input" rows="2" id="chat-input" placeholder="Type your message..." aria-label="Your message"></textarea>
+            <button class="btn" id="chat-send" aria-label="Send message">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ---- Modal controls ----
+    const modal = document.getElementById('chat-modal');
+    const openers = [document.getElementById('start-chat'), document.getElementById('sticky-chat')].filter(Boolean);
+    const closer = document.getElementById('close-modal');
+    openers.forEach(el => el && el.addEventListener('click', () => {
+      modal.showModal();
+      // If a conversation is already underway, jump straight back into it.
+      if (chatState.history.length) showThreadView();
+    }));
+    closer && closer.addEventListener('click', () => modal.close());
+
+    // ---- Language toggle (page copy; independent from the chat's own language field) ----
+    const langEn = document.getElementById('lang-en');
+    const langEs = document.getElementById('lang-es');
+    const setLang = (lang) => {
+      const dict = {
+        en: {
+          'hero-title': 'Get legal information in minutes — free to start',
+          'hero-sub': 'LISA is an AI assistant that explains your options and helps you complete official forms. <strong>Not a law firm. Not legal advice.</strong>',
+          'cta-chat': 'Ask LISA (Chat)',
+          'cta-call': 'Call 24/7',
+          'cta-attorney': 'Find Free Consultation',
+          'disclaimer': 'We are not a law firm. LISA provides legal information and form guidance, not legal advice. If you need advice, we can help you contact a licensed attorney who offers a free consultation.',
+          'intake-title': '2‑minute intake',
+          'label-name': 'Full name',
+          'label-phone': 'Mobile number',
+          'label-zip': 'ZIP code',
+          'label-issue': 'Legal issue',
+          'label-brief': 'Briefly describe your situation',
+          'consent': 'I agree to be contacted about my request by phone or text. Message/data rates may apply.',
+          'btn-start': 'Start Now',
+          'btn-save': 'Save & text me a link',
+          'how-title': 'How LISA helps',
+          'how-1': 'Explains your options in plain language.',
+          'how-2': 'Walks you through official forms step‑by‑step.',
+          'how-3': 'Connects you with legal aid or a licensed attorney for advice.',
+          'how-4': 'Bilingual support: English & Spanish.',
+          'cat-title': 'Popular legal topics',
+          'trust-title': 'Trust & Compliance'
+        },
+        es: {
+          'hero-title': 'Obtén información legal en minutos — empieza gratis',
+          'hero-sub': 'LISA es una asistente de IA que explica tus opciones y te ayuda a completar formularios oficiales. <strong>No somos un bufete. No es asesoría legal.</strong>',
+          'cta-chat': 'Pregúntale a LISA (Chat)',
+          'cta-call': 'Llama 24/7',
+          'cta-attorney': 'Encontrar consulta gratis',
+          'disclaimer': 'No somos un bufete de abogados. LISA brinda información legal y guía de formularios, no asesoría legal. Si necesitas asesoría, te ayudamos a contactar a un abogado con consulta gratuita.',
+          'intake-title': 'Registro en 2 minutos',
+          'label-name': 'Nombre completo',
+          'label-phone': 'Celular',
+          'label-zip': 'Código postal',
+          'label-issue': 'Tema legal',
+          'label-brief': 'Describe brevemente tu situación',
+          'consent': 'Acepto ser contactado por teléfono o mensaje de texto. Pueden aplicar cargos por datos/mensajes.',
+          'btn-start': 'Empezar',
+          'btn-save': 'Guardar y enviarme enlace',
+          'how-title': 'Cómo te ayuda LISA',
+          'how-1': 'Explica tus opciones en lenguaje claro.',
+          'how-2': 'Te guía paso a paso en formularios oficiales.',
+          'how-3': 'Te conecta con ayuda legal o un abogado con licencia.',
+          'how-4': 'Soporte bilingüe: inglés y español.',
+          'cat-title': 'Temas legales populares',
+          'trust-title': 'Confianza y Cumplimiento'
+        }
+      };
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.innerHTML = dict[lang][key] || el.innerHTML;
+      });
+      langEn.setAttribute('aria-pressed', lang === 'en');
+      langEs.setAttribute('aria-pressed', lang === 'es');
+      document.documentElement.lang = lang;
+      // Keep the chat's own language selector in sync with the page toggle.
+      const lang2 = document.getElementById('lang2');
+      if (lang2) lang2.value = lang;
+    }
+    langEn && langEn.addEventListener('click', () => setLang('en'));
+    langEs && langEs.addEventListener('click', () => setLang('es'));
+
+    // ---- Mock analytics hooks ----
+    ;['start-chat','call-now','find-attorney','submit-intake','save-later','sticky-chat','text-link'].forEach(id => {
+      const el = document.getElementById(id);
+      if(el){
+        el.addEventListener('click', () => {
+          console.log('event', id, { ts: Date.now() });
+          el.setAttribute('data-clicked','true');
+        });
+      }
+    });
+
+    // Prevent real form submit in mock
+    document.getElementById('intake').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      alert('Thanks! In production this would create a lead and open LISA.');
+    });
+
+    // ---- LISA chat agent ----
+    const chatState = { history: [], language: 'en', zip: undefined, sending: false };
+
+    const startView = document.getElementById('chat-start');
+    const threadView = document.getElementById('chat-thread-wrap');
+    const threadEl = document.getElementById('chat-thread');
+    const chatInput = document.getElementById('chat-input');
+    const chatSend = document.getElementById('chat-send');
+    const launchBtn = document.getElementById('launch-chat');
+    const firstQuestionEl = document.getElementById('first-question');
+    const zip2El = document.getElementById('zip2');
+    const lang2El = document.getElementById('lang2');
+
+    function showThreadView() {
+      startView.classList.add('hidden');
+      threadView.classList.remove('hidden');
+      chatInput.focus();
+    }
+
+    function addBubble(role, text) {
+      const div = document.createElement('div');
+      div.className = 'bubble ' + role;
+      div.textContent = text;
+      threadEl.appendChild(div);
+      threadEl.scrollTop = threadEl.scrollHeight;
+      return div;
+    }
+
+    async function sendToAgent(messageText) {
+      if (!messageText.trim() || chatState.sending) return;
+      chatState.sending = true;
+      chatSend.disabled = true;
+
+      addBubble('user', messageText);
+      const typingBubble = addBubble('typing', chatState.language === 'es' ? 'LISA está escribiendo…' : 'LISA is typing…');
+
+      try {
+        const resp = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: messageText,
+            history: chatState.history,
+            language: chatState.language,
+            zip: chatState.zip,
+          }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        typingBubble.remove();
+
+        if (!resp.ok) {
+          addBubble('error', data.error || 'Something went wrong. Please try again.');
+          return;
+        }
+
+        chatState.history.push({ role: 'user', content: messageText });
+        chatState.history.push({ role: 'assistant', content: data.reply });
+        addBubble('assistant', data.reply);
+      } catch (err) {
+        typingBubble.remove();
+        addBubble('error', chatState.language === 'es'
+          ? 'No pudimos conectar con LISA. Revisa tu conexión e intenta de nuevo.'
+          : 'We could not reach LISA. Check your connection and try again.');
+      } finally {
+        chatState.sending = false;
+        chatSend.disabled = false;
+      }
+    }
+
+    launchBtn && launchBtn.addEventListener('click', () => {
+      chatState.language = lang2El.value === 'es' ? 'es' : 'en';
+      const zipVal = (zip2El.value || '').trim();
+      chatState.zip = /^\d{5}$/.test(zipVal) ? zipVal : undefined;
+
+      showThreadView();
+      const firstQuestion = (firstQuestionEl.value || '').trim();
+      if (firstQuestion) {
+        sendToAgent(firstQuestion);
+      } else {
+        addBubble('assistant', chatState.language === 'es'
+          ? 'Hola, soy LISA. ¿En qué puedo ayudarte hoy?'
+          : "Hi, I'm LISA. What can I help you with today?");
+      }
+    });
+
+    chatSend && chatSend.addEventListener('click', () => {
+      const text = chatInput.value;
+      chatInput.value = '';
+      sendToAgent(text);
+    });
+
+    chatInput && chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        chatSend.click();
+      }
+    });
+  </script>
+</body>
+</html>
